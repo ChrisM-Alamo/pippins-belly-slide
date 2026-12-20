@@ -1,0 +1,28 @@
+# Other game folders in this workspace (tracked in their own repos)
+TerraKin/
+Play_TerraKin.bat
+Volcanic_Conquest/
+Play_Volcanic_Conquest.bat
+
+# OS junk files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
+
+# Node / Build outputs (for future mobile packaging)
+node_modules/
+dist/
+build/
+.env
+.env.local

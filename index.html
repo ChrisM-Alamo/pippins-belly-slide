@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4cb5f5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Pippin's Belly Slide — Cute Penguin Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Pippin's Belly Slide Game Canvas"></canvas>
+
+      <!-- Top HUD (visible during gameplay) -->
+      <div class="hud hidden" id="hud">
+        <div class="hud-left">
+          <div class="hearts" id="heartsDisplay" aria-label="Lives"></div>
+          <div class="pill fish-pill" title="Fish collected this run (Blue=1, Yellow=5, Special=10)">
+            <span class="fish-icon" aria-hidden="true">🐟</span>
+            <span class="pill-value" id="fishDisplay">0</span>
+          </div>
+          <div class="pill special-pill hidden" id="specialFishPill" title="Special Fish caught in this level (worth 10 fish each!)">
+            <span aria-hidden="true">💎</span>
+            <span class="pill-value" id="specialFishDisplay">0/1</span>
+          </div>
+          <div class="pill powerup-pill hidden" id="powerupPill" title="Active Power-Up">
+            <span id="powerupText">🛡️ SHIELD</span>
+          </div>
+          <div class="combo-badge hidden" id="comboBadge">x2</div>
+        </div>
+
+        <div class="hud-center">
+          <div class="goal-wrap" id="goalWrap">
+            <div class="goal-top-row">
+              <span class="goal-level-tag" id="hudLevelTag">LV 1</span>
+              <span class="goal-text" id="hudGoalText">🐟 0 / 20</span>
+            </div>
+            <div class="goal-bar-bg" id="goalBarBg">
+              <div class="goal-bar-fill" id="goalBarFill"></div>
+            </div>
+          </div>
+
+          <div class="aurora-meter-wrap" title="Collect fish to trigger Aurora Zoomies!">
+            <span class="aurora-label" id="auroraLabel">✨ AURORA</span>
+            <div class="aurora-bar-bg">
+              <div class="aurora-bar-fill" id="auroraFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button class="icon-btn" id="musicToggleBtn" title="Toggle Music (M)" aria-label="Toggle Music">🎵</button>
+          <button class="icon-btn" id="sfxToggleBtn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">🔊</button>
+          <button class="pause-pill-btn" id="pauseBtn" title="Pause Game (P or Esc)" aria-label="Pause Game">⏸️ <span>P</span></button>
+        </div>
+      </div>
+
+      <!-- Mobile / Touch On-Screen Controls (auto-shown on touch devices during gameplay) -->
+      <div class="touch-controls hidden" id="touchControls" aria-label="Touch Controls">
+        <button class="touch-btn touch-slide" id="touchSlideBtn" type="button">
+          <span class="touch-icon">⬇️</span>
+          <span class="touch-label">SLIDE</span>
+        </button>
+        <button class="touch-btn touch-jump" id="touchJumpBtn" type="button">
+          <span class="touch-icon">⬆️</span>
+          <span class="touch-label">JUMP</span>
+        </button>
+      </div>
+
+      <!-- Title Screen Overlay -->
+      <div class="overlay" id="titleOverlay">
+        <div class="card title-card">
+          <div class="badge-row">
+            <span class="soft-badge">🗺️ Levels: <strong id="titleLevelsCleared">0/20</strong></span>
+            <span class="soft-badge">🐟 Fish Bank: <strong id="titleFishBank">0</strong></span>
+            <span class="soft-badge">🏆 Best: <strong id="titleBestScore">0</strong></span>
+          </div>
+          <h1 class="game-title">Pippin's Belly Slide</h1>
+          <p class="subtitle">Conquer <strong>20 arctic levels</strong> across 4 worlds, catch 10-fish Special Fish, and unlock 20 new outfits!</p>
+
+          <div class="cta-row">
+            <button class="btn btn-primary btn-large" id="playBtn">▶ Play Level 1</button>
+            <button class="btn btn-secondary" id="openLevelsBtn">🗺️ Choose Level</button>
+            <button class="btn btn-mint" id="openWardrobeBtn">🧣 Closet</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="key-row"><span class="key-cap">Space</span> / <span class="key-cap">↑</span> / <span class="key-cap">W</span></div>
+              <span class="control-desc">Jump &amp; Double Flutter</span>
+            </div>
+            <div class="control-item">
+              <div class="key-row"><span class="key-cap">↓</span> / <span class="key-cap">S</span> / <span class="key-cap">Shift</span></div>
+              <span class="control-desc">Belly Slide &amp; Smash</span>
+            </div>
+            <div class="control-item">
+              <div class="key-row"><span class="key-cap">P</span> / <span class="key-cap">Esc</span></div>
+              <span class="control-desc">Pause / Resume</span>
+            </div>
+            <div class="control-item">
+              <div class="key-row"><span class="key-cap">Mouse</span></div>
+              <span class="control-desc">Left: Jump · Right: Slide</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Select Overlay -->
+      <div class="overlay hidden" id="levelSelectOverlay">
+        <div class="card levels-card">
+          <div class="levels-header">
+            <div>
+              <h2>🗺️ Arctic Adventure (20 Levels)</h2>
+              <p class="wardrobe-sub">Blue Fish = 1 🐟 · Yellow Fish = 5 🐟 · 💎 Special Fish = 10 🐟</p>
+            </div>
+            <div class="bank-pill">🐟 <span id="levelsFishBank">0</span></div>
+          </div>
+
+          <div class="world-tabs" id="worldTabs">
+            <button class="world-tab-btn active" data-world="0">❄️ W1 · 1–5</button>
+            <button class="world-tab-btn" data-world="1">🧊 W2 · 6–10</button>
+            <button class="world-tab-btn" data-world="2">💎 W3 · 11–15</button>
+            <button class="world-tab-btn" data-world="3">🌈 W4 · 16–20</button>
+          </div>
+
+          <div class="levels-grid" id="levelsGrid"></div>
+
+          <div class="cta-row">
+            <button class="btn btn-secondary" id="playEndlessBtn">♾️ Endless Slide Mode</button>
+            <button class="btn btn-mint" id="wardrobeFromLevelsBtn">🧣 Cozy Closet</button>
+            <button class="btn btn-ghost" id="backFromLevelsBtn">🏠 Title</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wardrobe Overlay -->
+      <div class="overlay hidden" id="wardrobeOverlay">
+        <div class="card wardrobe-card">
+          <div class="wardrobe-header">
+            <div class="wardrobe-title-group">
+              <canvas id="previewCanvas" class="pippin-preview" width="108" height="108" aria-label="Pippin outfit preview"></canvas>
+              <div>
+                <h2>🧣 Pippin's Cozy Closet</h2>
+                <p class="wardrobe-sub">Spend 🐟 Fish to buy accessories! Beat levels to stock new ones!</p>
+              </div>
+            </div>
+            <div class="bank-pill">🐟 <span id="wardrobeFishBank">0</span></div>
+          </div>
+
+          <div class="closet-tabs">
+            <button class="tab-btn active" id="tabHatsBtn">🎩 Hats &amp; Shades</button>
+            <button class="tab-btn" id="tabScarvesBtn">🧣 Cozy Scarves</button>
+          </div>
+
+          <div class="closet-grid-wrap">
+            <div class="item-grid" id="hatGrid"></div>
+            <div class="item-grid hidden" id="scarfGrid"></div>
+          </div>
+
+          <div class="cta-row">
+            <button class="btn btn-primary" id="closeWardrobeBtn">✨ Looks Adorable!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <div class="card small-card">
+          <h2>❄️ Paused</h2>
+          <p class="subtitle">Pippin is warming his flippers. Press <strong>P</strong> or <strong>Esc</strong> to keep sliding!</p>
+          <div class="cta-row column">
+            <button class="btn btn-primary" id="resumeBtn">▶ Resume</button>
+            <button class="btn btn-secondary" id="restartFromPauseBtn">🔄 Restart Level</button>
+            <button class="btn btn-ghost" id="levelsFromPauseBtn">🗺️ Choose Level</button>
+            <button class="btn btn-ghost" id="homeFromPauseBtn">🏠 Back to Title</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div class="overlay hidden" id="levelWinOverlay">
+        <div class="card win-card">
+          <div class="win-badge" id="winLevelBadge">🎉 LEVEL 1 COMPLETE!</div>
+          <h2 id="winLevelTitle">Snowy Slope Cleared!</h2>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">Fish Earned</span>
+              <span class="stat-val" id="winFishEarned">+0 🐟</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Special Fish</span>
+              <span class="stat-val" id="winSpecialFish">💎 0/1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Fish Bank</span>
+              <span class="stat-val" id="winFishBank">0 🐟</span>
+            </div>
+          </div>
+
+          <div class="reward-box" id="winRewardBox">
+            <div class="reward-emoji" id="winRewardEmoji">🎀</div>
+            <div class="reward-info">
+              <span class="reward-kicker" id="winRewardKicker">✨ NEW ACCESSORY ADDED TO CLOSET!</span>
+              <strong class="reward-name" id="winRewardName">Frosty Ribbon</strong>
+              <span class="reward-desc" id="winRewardDesc">Now available in the Cozy Closet for 15 🐟</span>
+            </div>
+            <button class="btn btn-mint reward-buy-btn" id="winBuyRewardBtn">Buy · 15 🐟</button>
+          </div>
+
+          <div class="cta-row">
+            <button class="btn btn-primary btn-large" id="nextLevelBtn">▶ Next Level</button>
+            <button class="btn btn-secondary" id="wardrobeFromWinBtn">🧣 Cozy Closet</button>
+            <button class="btn btn-ghost" id="levelsFromWinBtn">🗺️ Levels</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="card gameover-card">
+          <div class="gameover-emoji" id="gameOverMood">🐧❄️</div>
+          <h2 id="gameOverTitle">Brrr! Snow Tumble!</h2>
+          <p class="subtitle" id="gameOverSubtitle">Pippin kept every fish he caught! Try again!</p>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label" id="finalStat1Label">Score</span>
+              <span class="stat-val" id="finalScore">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" id="finalStat2Label">Special Fish</span>
+              <span class="stat-val" id="finalBest">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Fish Saved</span>
+              <span class="stat-val" id="finalFish">+0 🐟</span>
+            </div>
+          </div>
+          <div class="new-record-banner hidden" id="newRecordBanner">🌟 NEW HIGH SCORE! 🌟</div>
+
+          <div class="cta-row">
+            <button class="btn btn-primary btn-large" id="playAgainBtn">🔄 Try Again</button>
+            <button class="btn btn-secondary" id="levelsFromOverBtn">🗺️ Levels</button>
+            <button class="btn btn-mint" id="wardrobeFromOverBtn">🧣 Closet (<span id="overFishBank">0</span> 🐟)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="bottom-bar">
+      <span>🐟 Blue = 1 · ⭐ Yellow = 5 · 💎 Special Rainbow Fish = 10! Bounce on seals &amp; slide through snowdrifts!</span>
+      <span class="shortcut-hint"><strong>P</strong> Pause · <strong>M</strong> Music · <strong>F</strong> Fullscreen</span>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

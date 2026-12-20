@@ -1,0 +1,10 @@
+{
+  "name": "Pippin's Belly Slide",
+  "short_name": "Pippin Slide",
+  "description": "A cute arctic penguin belly-sliding adventure! Beat levels, dodge snowballs and polar bears, catch 10-fish special fish, and dress up Pippin.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f1b2e",
+  "theme_color": "#4cb5f5"
+}
